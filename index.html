@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ぽっちゃり美女おみくじ</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: sans-serif;
+      background-color: #fff0f5;
+      color: #333;
+      padding: 20px;
+    }
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    button {
+      background-color: #ff69b4;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 18px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 20px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    button:hover {
+      background-color: #ff1493;
+    }
+    #result-area {
+      margin-top: 30px;
+      display: none;
+    }
+    #result-image {
+      max-width: 100%;
+      height: auto;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .save-note {
+      font-size: 12px;
+      color: #666;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>✨ ぽっちゃり美女占い ✨</h1>
+  <p>今日のあなたの運勢を占うよ！</p>
+  
+  <button onclick="drawOmikuji()">おみくじを引く！</button>
+
+  <div id="result-area">
+    <img id="result-image" src="" alt="占い結果">
+    <p class="save-note">※画像を長押し（または右クリック）で保存できるよ！</p>
+  </div>
+</div>
+
+<script>
+  // 【テスト用】ネット上のダミー画像を指定中
+  const images = [
+    'https://dummyimage.com/600x1000/ffb6c1/ffffff.png&text=Daikichi+1',
+    'https://dummyimage.com/600x1000/ff69b4/ffffff.png&text=Chukichi+2',
+    'https://dummyimage.com/600x1000/db7093/ffffff.png&text=Kichi+3'
+  ];
+
+  function drawOmikuji() {
+    // ランダムで画像を選択
+    const randomIndex = Math.floor(Math.random() * images.length);
+    const selectedImage = images[randomIndex];
+
+    // 結果画像を表示
+    const imgElement = document.getElementById('result-image');
+    imgElement.src = selectedImage;
+    
+    document.getElementById('result-area').style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
