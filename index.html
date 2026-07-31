@@ -3,85 +3,514 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ぽっちゃり美女おみくじ</title>
+  <title>ぽっちゃり美女 おみくじ / Fortune Omikuji</title>
   <style>
     body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background-color: #2b1f1d;
+      color: #fff;
       text-align: center;
-      font-family: sans-serif;
-      background-color: #fff0f5;
-      color: #333;
+      margin: 0;
       padding: 20px;
     }
     .container {
-      max-width: 400px;
+      max-width: 500px;
       margin: 0 auto;
+      background: #3a2b28;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
     }
-    button {
-      background-color: #ff69b4;
+    h1 {
+      font-size: 1.4rem;
+      color: #f3a683;
+      margin-bottom: 5px;
+    }
+    .subtitle {
+      font-size: 0.85rem;
+      color: #d1ccc0;
+      margin-bottom: 20px;
+    }
+    .btn {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
       color: white;
       border: none;
       padding: 15px 30px;
-      font-size: 18px;
-      border-radius: 25px;
-      cursor: pointer;
+      font-size: 1.2rem;
       font-weight: bold;
-      margin-top: 20px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: transform 0.2s, background 0.3s;
     }
-    button:hover {
-      background-color: #ff1493;
+    .btn:disabled {
+      background: #7f8c8d;
+      cursor: not-allowed;
+      box-shadow: none;
     }
+    .btn:not(:disabled):active {
+      transform: scale(0.95);
+    }
+    #message {
+      margin-top: 15px;
+      font-size: 0.95rem;
+      color: #f1c40f;
+    }
+
+    /* --- アニメーション用スタイル --- */
+    #animation-area {
+      display: none;
+      margin: 20px 0;
+    }
+    .omikuji-box {
+      font-size: 80px;
+      display: inline-block;
+    }
+    .shake {
+      animation: shake-anim 0.15s infinite alternate;
+    }
+    @keyframes shake-anim {
+      0% { transform: rotate(-12deg) scale(1.1); }
+      100% { transform: rotate(12deg) scale(1.1); }
+    }
+
+    /* --- 結果表示エリア --- */
     #result-area {
-      margin-top: 30px;
+      margin-top: 25px;
       display: none;
     }
     #result-image {
-      max-width: 100%;
+      width: 100%;
       height: auto;
-      border-radius: 15px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      animation: fadeIn 1.2s ease-in-out;
     }
-    .save-note {
-      font-size: 12px;
-      color: #666;
-      margin-top: 10px;
+    
+    /* 英語専用テキストカード */
+    .description-card {
+      background: #fff;
+      color: #333;
+      text-align: left;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      animation: fadeIn 1.5s ease-in-out;
+    }
+    .en-badge {
+      display: inline-block;
+      background: #e74c3c;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .en-section h3 {
+      color: #c0392b;
+      margin: 0 0 10px 0;
+      font-size: 1.15rem;
+    }
+    .en-section p {
+      margin: 8px 0;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      color: #444;
+    }
+    .bottom-msg {
+      color: #d63031;
+      font-style: italic;
+      font-weight: bold;
+      margin-top: 12px !important;
+      font-size: 0.95rem !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <h1>✨ ぽっちゃり美女占い ✨</h1>
-  <p>今日のあなたの運勢を占うよ！</p>
-  
-  <button onclick="drawOmikuji()">おみくじを引く！</button>
-
-  <div id="result-area">
-    <img id="result-image" src="" alt="占い結果">
-    <p class="save-note">※画像を長押し（または右クリック）で保存できるよ！</p>
-  </div>
-</div>
-
-<script>
-  // 【テスト用】ネット上のダミー画像を指定中
-  const images = [
-    'https://dummyimage.com/600x1000/ffb6c1/ffffff.png&text=Daikichi+1',
-    'https://dummyimage.com/600x1000/ff69b4/ffffff.png&text=Chukichi+2',
-    'https://dummyimage.com/600x1000/db7093/ffffff.png&text=Kichi+3'
-  ];
-
-  function drawOmikuji() {
-    // ランダムで画像を選択
-    const randomIndex = Math.floor(Math.random() * images.length);
-    const selectedImage = images[randomIndex];
-
-    // 結果画像を表示
-    const imgElement = document.getElementById('result-image');
-    imgElement.src = selectedImage;
+  <div class="container">
+    <h1>✨ 本日の運勢おみくじ ✨</h1>
+    <div class="subtitle">Draw your daily fortune! (Once a day)</div>
     
-    document.getElementById('result-area').style.display = 'block';
-  }
-</script>
+    <button id="draw-btn" class="btn" onclick="startOmikuji()">おみくじを引く</button>
+    <div id="message"></div>
 
+    <!-- アニメーション表示エリア -->
+    <div id="animation-area">
+      <div id="box" class="omikuji-box">⛩️</div>
+      <p id="anim-text" style="color: #f3a683; font-weight: bold;">ガラガラガラ……</p>
+    </div>
+
+    <!-- 結果表示エリア -->
+    <div id="result-area">
+      <img id="result-image" src="" alt="おみくじ結果">
+      <div id="result-description"></div>
+    </div>
+  </div>
+
+  <script>
+    // 25枚のデータ
+    const fortunes = [
+      // --- DAIKICHI ---
+      {
+        id: "daikichi_1", image: "images/daikichi_1.png",
+        enFortune: "Great Luck",
+        enTitle: "A day where your best smile brings great fortune! ♡",
+        enMessage: "Today, fortune favors the bold! Taking a brave step forward toward a challenge will surely bring rewarding results.",
+        enColor: "Pink (Brings out gentle feelings & love luck)",
+        enItem: "Handkerchief (Taking a moment to breathe recharges your soul)",
+        enNumber: "7 (Trusting your intuition grabs amazing opportunities)",
+        enBottomMsg: "Let's make today full of smiles together! Seeing you happy makes me happy too."
+      },
+      {
+        id: "daikichi_2", image: "images/daikichi_2.png",
+        enFortune: "Great Luck",
+        enTitle: "A new step today leads to future happiness!",
+        enMessage: "A day blessed with great connections! Cherishing small greetings and chats might bring unexpected luck.",
+        enColor: "Gold (Boosts confidence and success luck)",
+        enItem: "Smartphone (Brings joyful news and wonderful encounters)",
+        enNumber: "8 (Symbolizes infinite potential and growth)",
+        enBottomMsg: "Thank you for coming to see me today ♡ Wishing you a wonderful day!"
+      },
+      {
+        id: "daikichi_3", image: "images/daikichi_3.png",
+        enFortune: "Great Luck",
+        enTitle: "Small happiness connects to big fortune! ♡",
+        enMessage: "Your intuition is super sharp today! When in doubt, trust your gut feeling.",
+        enColor: "Pastel Blue (Calms the mind and gives clear judgment)",
+        enItem: "Small Flower (Decorating your space with flowers attracts bright luck)",
+        enNumber: "3 (Brings fun events and lovely bonds)",
+        enBottomMsg: "Praise yourself lots today ♡ I know just how hard you've been working!"
+      },
+      {
+        id: "daikichi_4", image: "images/daikichi_4.png",
+        enFortune: "Great Luck",
+        enTitle: "A day filled with delightful encounters and big smiles! ♡",
+        enMessage: "Good things are stacking up today! The more you smile, the higher your fortune rises.",
+        enColor: "Mint Green (Brings peace of mind and gentle charm)",
+        enItem: "Earphones (Listening to your favorite music invites good vibes)",
+        enNumber: "5 (Supports positive change and personal growth)",
+        enBottomMsg: "If something great happens today, tell me secretly! I want to celebrate with you."
+      },
+      {
+        id: "daikichi_5", image: "images/daikichi_5.png",
+        enFortune: "Great Luck",
+        enTitle: "A day your wishes start moving toward reality! ♡",
+        enMessage: "Everything moves forward smoothly today! It's the perfect timing to start something new.",
+        enColor: "Lavender (Calms the heart and sharpens focus on goals)",
+        enItem: "Pudding (A sweet treat that recharges your sweet happiness)",
+        enNumber: "2 (Symbolizes teamwork and deep bonds with loved ones)",
+        enBottomMsg: "You've got this! I'll be cheering for you all day long."
+      },
+
+      // --- KICHI ---
+      {
+        id: "kichi_1", image: "images/kichi_1.png",
+        enFortune: "Good Luck",
+        enTitle: "Your efforts start bearing fruit little by little! ♡",
+        enMessage: "Focusing on everyday happiness boosts your luck! A small 'thank you' creates a lovely flow.",
+        enColor: "Sky Blue (Enhances focus and calm decision-making)",
+        enItem: "New Pen (Encourages new goals and fresh ideas)",
+        enNumber: "9 (Represents growth, completion, and rewarded effort)",
+        enBottomMsg: "Hope you have a relaxed day ♡ Don't push yourself too hard!"
+      },
+      {
+        id: "kichi_2", image: "images/kichi_2.png",
+        enFortune: "Good Luck",
+        enTitle: "Moments of laughter nurture your great luck today! ♡",
+        enMessage: "Taking steady, careful steps brings great results today. Quality over speed!",
+        enColor: "Yellow (Brightens your mood and gives positive energy)",
+        enItem: "Sweets (A sweet reward that fills your heart with joy)",
+        enNumber: "6 (Symbolizes love, harmony, and deeper connections)",
+        enBottomMsg: "Come back to me whenever you get tired ♡ I'm waiting for you!"
+      },
+      {
+        id: "kichi_3", image: "images/kichi_3.png",
+        enFortune: "Good Luck",
+        enTitle: "A wonderful day where small joys pile up! ♡",
+        enMessage: "Your hard work is taking shape! What you do today is a gift to your future self.",
+        enColor: "Mint Green (Relaxes the mind and brings out natural charm)",
+        enItem: "Favorite Book (Reading time brings fresh discoveries to your mind)",
+        enNumber: "4 (Symbolizes stability, peace, and smooth flow)",
+        enBottomMsg: "What snack are you having today? ♡ I'm craving something sweet!"
+      },
+      {
+        id: "kichi_4", image: "images/kichi_4.png",
+        enFortune: "Good Luck",
+        enTitle: "A day when wonderful connections expand! ♡",
+        enMessage: "Conversations bring good luck today! Remember to speak with a warm smile.",
+        enColor: "Coral Pink (Enhances friendliness and closes the distance with others)",
+        enItem: "Handkerchief (Keeps you neat and attracts positive impressions)",
+        enNumber: "3 (Supports fun chats and fresh encounters)",
+        enBottomMsg: "Your smile is truly charming ♡ Hope you laugh a lot today!"
+      },
+      {
+        id: "kichi_5", image: "images/kichi_5.png",
+        enFortune: "Good Luck",
+        enTitle: "A peaceful day to shine as your authentic self! ♡",
+        enMessage: "Protecting your own pace is the key to luck today! No need to compare yourself to others.",
+        enColor: "Red (Ignites motivation and gives courage to take action)",
+        enItem: "Bath Bomb (Relaxing time summons vibrant good fortune)",
+        enNumber: "8 (Symbolizes expanding possibilities and positive growth)",
+        enBottomMsg: "Thanks for visiting again today ♡ I'll be waiting for you tomorrow too!"
+      },
+
+      // --- CHUKICHI ---
+      {
+        id: "chukichi_1", image: "images/chukichi_1.png",
+        enFortune: "Medium Luck",
+        enTitle: "A small step today leads to big things tomorrow! ♡",
+        enMessage: "Steady effort is your secret weapon today! Value the little actions you take.",
+        enColor: "Lavender (Calms the spirit and sharpens intuition)",
+        enItem: "Notepad (Jotting down ideas attracts brilliant success)",
+        enNumber: "5 (Supports growth and gives power to move forward)",
+        enBottomMsg: "Let's do our best bit by bit ♡ You're moving forward just fine!"
+      },
+      {
+        id: "chukichi_2", image: "images/chukichi_2.png",
+        enFortune: "Medium Luck",
+        enTitle: "A peaceful mind nurtures your happiness today! ♡",
+        enMessage: "New discoveries await! Try taking a different route or visiting a new spot today.",
+        enColor: "White (Resets the mind and brings back pure feelings)",
+        enItem: "Houseplant (Natural energy brings soothing harmony)",
+        enNumber: "2 (Symbolizes gentle, warm bonds with others)",
+        enBottomMsg: "What are your plans today? ♡ May your day be filled with joy!"
+      },
+      {
+        id: "chukichi_3", image: "images/chukichi_3.png",
+        enFortune: "Medium Luck",
+        enTitle: "A fun day filled with exciting discoveries! ♡",
+        enMessage: "Changing your mood brings good luck! Tuning in to favorite music works wonders.",
+        enColor: "Orange (Lifts spirits and sparks active motivation)",
+        enItem: "Camera (Capturing happy moments multiplies your joy)",
+        enNumber: "7 (Trusting your inner wisdom leads you right)",
+        enBottomMsg: "Have you been resting properly? ♡ Don't overdo it, breaks are important!"
+      },
+      {
+        id: "chukichi_4", image: "images/chukichi_4.png",
+        enFortune: "Medium Luck",
+        enTitle: "A heartwarming day to notice kindness around you! ♡",
+        enMessage: "Cherishing kindness pays off today! Your thoughtfulness creates wonderful connections.",
+        enColor: "Green (Healing color that offers tranquility)",
+        enItem: "Plush Toy (A comforting touch that warms your heart)",
+        enNumber: "6 (Symbolizes affection, harmony, and deep friendship)",
+        enBottomMsg: "I'm always on your side today too ♪♡ Rest easy!"
+      },
+      {
+        id: "chukichi_5", image: "images/chukichi_5.png",
+        enFortune: "Medium Luck",
+        enTitle: "Taking care of yourself balances your fortune today! ♡",
+        enMessage: "Praising yourself unlocks good luck today! Acknowledge even your smallest efforts.",
+        enColor: "Blue (Sharpens focus and brings emotional composure)",
+        enItem: "Pillow (Creates relaxing downtime to refresh your spirit)",
+        enNumber: "9 (Represents personal growth and preparation for the next stage)",
+        enBottomMsg: "Treat yourself to a reward once in a while ♪♡ I'm cheering for you!"
+      },
+
+      // --- SHOKICHI ---
+      {
+        id: "shokichi_1", image: "images/shokichi_1.png",
+        enFortune: "Small Luck",
+        enTitle: "Pacing yourself brings luck closer today! ♡",
+        enMessage: "No rush today! Taking calm, deliberate steps aligns your fortune nicely.",
+        enColor: "Mint Green (Refreshes your mind and invites small blessings)",
+        enItem: "Hot Drink (Warm beverages comfort your soul)",
+        enNumber: "4 (Symbolizes stability and calm progression)",
+        enBottomMsg: "Let's spend today casually! It's totally okay to take it easy."
+      },
+      {
+        id: "shokichi_2", image: "images/shokichi_2.png",
+        enFortune: "Small Luck",
+        enTitle: "A day to cherish the tiny, sweet moments in life! ♡",
+        enMessage: "Not overworking is your best fortune secret today! It's okay to chill.",
+        enColor: "Pink (Brings out gentle charm and boosts love luck)",
+        enItem: "Cookie (Sweet moments fill your heart with smiles)",
+        enNumber: "3 (Attracts delightful happenings and joy)",
+        enBottomMsg: "Grab a warm drink and take a breather ♡ I'd love to relax by your side."
+      },
+      {
+        id: "shokichi_3", image: "images/shokichi_3.png",
+        enFortune: "Small Luck",
+        enTitle: "Time spent with close friends brings cozy happiness! ♡",
+        enMessage: "Resting is an important task today! Be sure to pamper your mind and body.",
+        enColor: "Brown (Calms the heart and gives a sense of security)",
+        enItem: "Photo (Looking back at sweet memories rekindles joy)",
+        enNumber: "6 (Symbolizes warm affection and human connection)",
+        enBottomMsg: "Spoil yourself plenty today ♡ That's precious time too!"
+      },
+      {
+        id: "shokichi_4", image: "images/shokichi_4.png",
+        enFortune: "Small Luck",
+        enTitle: "Self-care naturally balances your luck today! ♡",
+        enMessage: "Prioritize warm conversations with loved ones! Heartfelt chats lift your spirits.",
+        enColor: "Light Blue (Soothes mental fatigue and restores peace)",
+        enItem: "Black Tea (A relaxing break that tunes your wellbeing)",
+        enNumber: "8 (Symbolizes future growth and positive trends)",
+        enBottomMsg: "I'd be so happy if you visit again tomorrow ♡ I'll be waiting!"
+      },
+      {
+        id: "shokichi_5", image: "images/shokichi_5.png",
+        enFortune: "Small Luck",
+        enTitle: "Small preparations today pave the way for future luck! ♡",
+        enMessage: "Prep for tomorrow! Taking tiny planning steps today will prove very useful later.",
+        enColor: "Yellow (Nurtures positivity and supports a bright future)",
+        enItem: "Notebook (Writing down dreams brings goals closer)",
+        enNumber: "1 (Symbolizes fresh beginnings and brave new attempts)",
+        enBottomMsg: "Give yourself a high five for pushing through today! You did great ♪"
+      },
+
+      // --- KYO ---
+      {
+        id: "kyo_1", image: "images/kyo_1.png",
+        enFortune: "Unfavorable Luck",
+        enTitle: "Watch out for small misunderstandings. Gentle words are magic today! ♡",
+        enMessage: "Avoid hasty choices today! Pausing to think prevents unnecessary slip-ups.",
+        enColor: "Navy Blue (Restores calmness and gentle communication)",
+        enItem: "Smartphone (Double-checking messages prevents simple mix-ups)",
+        enNumber: "2 (Reminds you of harmony and thoughtful consideration)",
+        enBottomMsg: "I'm firmly on your side today ♪ Tomorrow will definitely be better!"
+      },
+      {
+        id: "kyo_2", image: "images/kyo_2.png",
+        enFortune: "Unfavorable Luck",
+        enTitle: "Rushing might backfire. Slow down to reset your luck! ♡",
+        enMessage: "Choose your words softly today. Kind phrasing protects you from misunderstandings.",
+        enColor: "Purple (Soothes intense emotions and restores sound judgment)",
+        enItem: "Watch/Clock (Keeping time cushion prevents unwanted mistakes)",
+        enNumber: "4 (Supports cautious steps and steady grounding)",
+        enBottomMsg: "Whenever you feel down, remember me ♡ You are never alone!"
+      },
+      {
+        id: "kyo_3", image: "images/kyo_3.png",
+        enFortune: "Unfavorable Luck",
+        enTitle: "Don't overwork! Take extra breaks to keep energy up ♡",
+        enMessage: "Fatigue catches up easily today. Take frequent little breaks as you go.",
+        enColor: "Pink (Brings out warm kindness and boosts love energy)",
+        enItem: "Bath Bomb (Heals tired body/mind and recharges vigor)",
+        enNumber: "8 (Supports fresh mental resets and happy turnarounds)",
+        enBottomMsg: "Get plenty of rest tonight ♡ I can't wait to see your cheerful smile tomorrow!"
+      },
+      {
+        id: "kyo_4", image: "images/kyo_4.png",
+        enFortune: "Unfavorable Luck",
+        enTitle: "Avoid assumptions. A fresh perspective opens doors! ♡",
+        enMessage: "Pushing too hard leads to burnout today. Take it step-by-step and rest up.",
+        enColor: "Orange (Restores optimism and brightens your mood)",
+        enItem: "Warm Eye Mask (Relieves tension and reminds you of happy thoughts)",
+        enNumber: "9 (Helps soothe down feelings and invites sweet comfort)",
+        enBottomMsg: "No matter what kind of day it is, I'm cheering for you ♪♡ Rest assured!"
+      },
+      {
+        id: "kyo_5", image: "images/kyo_5.png",
+        enFortune: "Unfavorable Luck",
+        enTitle: "Plans might shift today. Flexibility is your key to luck!",
+        enMessage: "Be careful of rigid assumptions today. Looking at things from a new angle brings great solutions.",
+        enColor: "Grey (Calms overthinking and gives cool clarity)",
+        enItem: "Umbrella (Protects you from sudden shifts and sharpens readiness)",
+        enNumber: "6 (Restores harmony and aids level-headed decisions)",
+        enBottomMsg: "Today had its rough spots, didn't it? But tomorrow brings smiles—let's do this together ♡"
+      }
+    ];
+
+    // 今日の日付文字列を取得 (YYYY-MM-DD形式)
+    function getTodayString() {
+      const today = new Date();
+      return `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+    }
+
+    // ページ読み込み時のチェック
+    window.onload = function() {
+      const lastDrawnDate = localStorage.getItem('omikuji_last_date');
+      const savedFortuneId = localStorage.getItem('omikuji_saved_id');
+      const today = getTodayString();
+
+      if (lastDrawnDate === today && savedFortuneId) {
+        const savedFortune = fortunes.find(f => f.id === savedFortuneId);
+        if (savedFortune) {
+          disableButton();
+          showResult(savedFortune);
+          document.getElementById('message').innerText = '本日の占いはおしまいです。また明日お越しください！ / Today\'s fortune is completed. See you tomorrow!';
+        }
+      }
+    };
+
+    // おみくじ開始
+    function startOmikuji() {
+      const today = getTodayString();
+      const lastDrawnDate = localStorage.getItem('omikuji_last_date');
+
+      if (lastDrawnDate === today) {
+        alert('おみくじは1日1回までです。また明日引いてね！ / Once per day. Please try again tomorrow!');
+        return;
+      }
+
+      disableButton();
+      document.getElementById('message').innerText = '';
+
+      const animArea = document.getElementById('animation-area');
+      const box = document.getElementById('box');
+      animArea.style.display = 'block';
+      box.classList.add('shake');
+
+      setTimeout(() => {
+        box.classList.remove('shake');
+        animArea.style.display = 'none';
+
+        const randomIndex = Math.floor(Math.random() * fortunes.length);
+        const selectedFortune = fortunes[randomIndex];
+
+        localStorage.setItem('omikuji_last_date', today);
+        localStorage.setItem('omikuji_saved_id', selectedFortune.id);
+
+        showResult(selectedFortune);
+        document.getElementById('message').innerText = '本日の運勢が出ました！また明日挑戦してね。';
+      }, 2000);
+    }
+
+    // ボタン無効化
+    function disableButton() {
+      const btn = document.getElementById('draw-btn');
+      btn.disabled = true;
+      btn.innerText = '本日は受付終了 / Finished for Today';
+    }
+
+    // 結果表示（英語専用カード）
+    function showResult(item) {
+      const imgElement = document.getElementById('result-image');
+      const descElement = document.getElementById('result-description');
+      const resultArea = document.getElementById('result-area');
+      
+      imgElement.src = item.image;
+
+      // 英語テキストのみのカード構築
+      descElement.innerHTML = `
+        <div class="description-card">
+          <span class="en-badge">English Translation</span>
+          <div class="en-section">
+            <h3>【${item.enFortune}】 ${item.enTitle}</h3>
+            <p>${item.enMessage}</p>
+            <p style="font-size: 0.85em;">
+              🎨 <strong>Lucky Color:</strong> ${item.enColor}<br>
+              ✨ <strong>Lucky Item:</strong> ${item.enItem}<br>
+              🍀 <strong>Lucky Number:</strong> ${item.enNumber}
+            </p>
+            <p class="bottom-msg">"${item.enBottomMsg}"</p>
+          </div>
+        </div>
+      `;
+
+      resultArea.style.display = 'block';
+      resultArea.scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
 </body>
 </html>
