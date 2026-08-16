@@ -453,7 +453,8 @@
         return;
       }
 
-      disableButton();
+      // 1. ボタンを「占い中...」に変えて連打防止
+      setButtonLoading();
       document.getElementById('message').innerText = '';
 
       const animArea = document.getElementById('animation-area');
@@ -472,11 +473,21 @@
         localStorage.setItem('omikuji_saved_id', selectedFortune.id);
 
         showResult(selectedFortune);
+
+        // 2. 運勢が出た後に「受付終了」に変更
+        disableButton();
         document.getElementById('message').innerText = '本日の運勢が出ました！また明日挑戦してね。';
       }, 2000);
     }
 
-    // ボタン無効化
+    // 抽選中のボタン状態
+    function setButtonLoading() {
+      const btn = document.getElementById('draw-btn');
+      btn.disabled = true;
+      btn.innerText = '占い中... / Fortune Telling...';
+    }
+
+    // 完了後のボタン状態
     function disableButton() {
       const btn = document.getElementById('draw-btn');
       btn.disabled = true;
